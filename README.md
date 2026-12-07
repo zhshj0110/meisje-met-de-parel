@@ -6,16 +6,16 @@ A vector reconstruction of Johannes Vermeer's *Girl with a Pearl Earring* (c. 16
 
 <table>
 <tr>
-<th>Photograph of the painting (<a href="https://nl.wikipedia.org/wiki/Meisje_met_de_parel#/media/Bestand:1665_Girl_with_a_Pearl_Earring.jpg">Wikipedia</a>)</th>
+<th>Reference photograph (<a href="https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg">Wikimedia Commons</a>)</th>
 <th>This SVG, rendered in Chrome</th>
 </tr>
 <tr>
-<td><img src="assets/wikipedia.jpg" alt="Photograph of the painting from Wikipedia" height="520"></td>
+<td><img src="assets/wikipedia.jpg" alt="Reference photograph from Wikimedia Commons" height="520"></td>
 <td><img src="assets/preview.jpg" alt="Chrome render of the SVG" height="520"></td>
 </tr>
 </table>
 
-The two differ in colour and framing because they come from different photographs. The Wikipedia image has a greenish-brown background and a slightly wider crop. The SVG was generated from another reproduction, 4095 × 4794 px, with a blue-black background, and the figures below are measured against that one.
+The photograph on the left is [`Meisje met de parel.jpg`](https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg) from Wikimedia Commons, 4095 × 4794 px. It is the reference the SVG was generated from, and all figures below are measured against it.
 
 
 ## What the picture shows
@@ -31,7 +31,7 @@ The two differ in colour and framing because they come from different photograph
 | `paint-surface` | Fine light marks and dark creases traced at source resolution, 12 intensity levels each |
 | `colour-glazes` | Translucent colour patches that recover local pigment variation |
 
-Measured against the 4095 × 4794 reference reproduction it was built from:
+Measured pixel by pixel against the reference photograph at full size:
 
 | Renderer | PSNR | SSIM |
 |---|---|---|
@@ -41,7 +41,7 @@ Measured against the 4095 × 4794 reference reproduction it was built from:
 
 ## How it was made
 
-1. **GPT-6.2-Astra** generated the whole picture from a photographic reproduction of the painting.
+1. **GPT-6.2-Astra** generated the whole picture from the reference photograph.
 2. **Claude Fable 5.2** reviewed that file against the reference and found that it rendered differently depending on the rasteriser. The `paint-surface` layer stacked up to a dozen nearly transparent shapes on the same pixel, and 8-bit compositing rounds each of those blends. Chrome's software raster came out about 2 levels too dark overall (34.35 dB, SSIM 0.8990), while GPU raster dropped the weakest levels in dark areas.
 3. Claude Fable 5.2 rewrote the two `paint-surface` groups as luminance masks. The levels are now painted as opaque greys inside a `<mask>` and each pixel is blended once. The path geometry is untouched. The result is `meisje-met-de-parel.svg`.
 
@@ -60,7 +60,7 @@ python evaluate.py /path/to/reference.jpg                      # scores meisje-m
 python evaluate.py /path/to/reference.jpg some-other.svg
 ```
 
-It looks for Chrome at the macOS default location; set `CHROME=/path/to/chrome` to use another one. The reference reproduction is not included in this repository.
+It looks for Chrome at the macOS default location; set `CHROME=/path/to/chrome` to use another one. The reference is not included at full size in this repository; download the original file from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg).
 
 
 ## The painting video
@@ -89,7 +89,7 @@ Keyframes rendered from the SVG are cached in `work/`, so a second run only re-c
 | `meisje-met-de-parel.svg` | The vector reconstruction, with the `paint-surface` layer rebuilt as masks | GPT-6.2-Astra (geometry), Claude Fable 5.2 (compositing fix) |
 | `meisje-met-de-parel.png` | Chrome render of the current SVG at 4095 × 4794 | — |
 | `assets/preview.jpg` | The same render, 1200 px wide | — |
-| `assets/wikipedia.jpg` | Photograph of the painting, 1280 px wide, for the comparison above | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg), public domain, credited there to the Mauritshuis |
+| `assets/wikipedia.jpg` | The reference photograph, reduced to 1200 px wide, for the comparison above | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg), public domain, credited there to the Mauritshuis website |
 | `assets/painting.mp4` | Painting-process video made by `paint_video.py` from the current SVG | — |
 | `assets/painting.gif` | The same video at 3× speed, 360 px wide, for the preview above | — |
 | `evaluate.py` | Fidelity check against a reference image | Claude Fable 5.2 |

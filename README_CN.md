@@ -6,16 +6,16 @@
 
 <table>
 <tr>
-<th>画作照片（<a href="https://nl.wikipedia.org/wiki/Meisje_met_de_parel#/media/Bestand:1665_Girl_with_a_Pearl_Earring.jpg">维基百科</a>）</th>
+<th>参考照片（<a href="https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg">维基共享资源</a>）</th>
 <th>本 SVG 的 Chrome 渲染</th>
 </tr>
 <tr>
-<td><img src="assets/wikipedia.jpg" alt="维基百科上的画作照片" height="520"></td>
+<td><img src="assets/wikipedia.jpg" alt="维基共享资源上的参考照片" height="520"></td>
 <td><img src="assets/preview.jpg" alt="SVG 的 Chrome 渲染结果" height="520"></td>
 </tr>
 </table>
 
-两者的色调和取景不同，因为它们来自不同的照片。维基百科的图背景偏绿褐色，取景略宽。SVG 是根据另一张 4095 × 4794 像素、背景为蓝黑色的复制品生成的，下面的指标也是对照那一张测得的。
+左边的照片是维基共享资源上的 [`Meisje met de parel.jpg`](https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg)，4095 × 4794 像素。SVG 就是根据它生成的，下面的所有指标也都是对照它测得的。
 
 
 ## 画面内容
@@ -31,7 +31,7 @@
 | `paint-surface` | 按原图分辨率描出的细小亮痕和暗褶，亮、暗各 12 级 |
 | `colour-glazes` | 半透明色块，还原局部的颜料色彩变化 |
 
-与生成时所用的 4095 × 4794 参考图对比：
+与原始尺寸的参考照片逐像素对比：
 
 | 渲染方式 | PSNR | SSIM |
 |---|---|---|
@@ -41,7 +41,7 @@
 
 ## 制作过程
 
-1. **GPT-6.2-Astra** 根据画作的照片复制品生成了整幅图。
+1. **GPT-6.2-Astra** 根据参考照片生成了整幅图。
 2. **Claude Fable 5.2** 把这个文件和参考图逐像素对比，发现不同光栅器的渲染结果不一致。`paint-surface` 层在同一个像素上最多叠了十几层接近透明的形状，而 8 位合成每混合一次就舍入一次。Chrome 的软件光栅因此整体偏暗约 2 级（34.35 dB，SSIM 0.8990），GPU 光栅则在暗部丢掉了最弱的几级。
 3. Claude Fable 5.2 把 `paint-surface` 的两组叠层改写成亮度蒙版：各级在 `<mask>` 里用不透明灰度绘制，每个像素只混合一次。路径几何没有改动。结果就是 `meisje-met-de-parel.svg`。
 
@@ -60,7 +60,7 @@ python evaluate.py /path/to/reference.jpg                      # 评估 meisje-m
 python evaluate.py /path/to/reference.jpg some-other.svg
 ```
 
-脚本默认使用 macOS 上 Chrome 的默认安装位置，可用 `CHROME=/path/to/chrome` 指定其他路径。参考图不包含在本仓库中。
+脚本默认使用 macOS 上 Chrome 的默认安装位置，可用 `CHROME=/path/to/chrome` 指定其他路径。本仓库不包含原始尺寸的参考图，请从[维基共享资源](https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg)下载原文件。
 
 
 ## 作画视频
@@ -89,7 +89,7 @@ python paint_video.py --preview  # 540 宽，24 fps，快速预览
 | `meisje-met-de-parel.svg` | 矢量重建，`paint-surface` 层改为蒙版 | GPT-6.2-Astra（几何），Claude Fable 5.2（合成修复） |
 | `meisje-met-de-parel.png` | 当前 SVG 的 Chrome 渲染，4095 × 4794 | — |
 | `assets/preview.jpg` | 同一渲染结果，1200 像素宽 | — |
-| `assets/wikipedia.jpg` | 画作照片，1280 像素宽，用于上面的对比 | [维基共享资源](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg)，公有领域，该页面标注来源为莫瑞泰斯皇家美术馆 |
+| `assets/wikipedia.jpg` | 参考照片，缩小到 1200 像素宽，用于上面的对比 | [维基共享资源](https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg)，公有领域，该页面标注来源为莫瑞泰斯皇家美术馆网站 |
 | `assets/painting.mp4` | `paint_video.py` 用当前 SVG 生成的作画过程视频 | — |
 | `assets/painting.gif` | 同一视频的 3 倍速版本，360 像素宽，用于上面的预览 | — |
 | `evaluate.py` | 对照参考图的还原度评估 | Claude Fable 5.2 |
