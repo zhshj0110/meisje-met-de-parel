@@ -1,0 +1,18 @@
+# caches and generated output
+work/
+output/
+*.mp4
+!assets/*.mp4
+__pycache__/
+*.pyc
+
+# backups of the SVG
+*.orig.svg
+*.bak
+
+# local environment
+.venv/
+.claude/
+.DS_Store
+.idea/
+.vscode/
